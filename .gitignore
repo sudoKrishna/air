@@ -1,0 +1,9 @@
+.uimark.json
+.uimark.json.*.tmp
+node_modules/
+.env
+.env.*
+!.env.example
+*.uimark-*.bak
+*.uimark-*.tmp
+.uimark-demo.html
