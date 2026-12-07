@@ -1,17 +1,30 @@
 {
-  "name": "uimark-cli",
+  "name": "@krishnachaudhary72/air-cli",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "Capture browser feedback from your local development app",
-  "files": ["cli.js", "src", "examples/demo.html", ".env.example"],
+  "files": [
+    "cli.js",
+    "src",
+    "examples/demo.html",
+    "examples/portfolio.html",
+    "examples/portfolio-motion.js",
+    ".env.example"
+  ],
   "bin": {
-    "uimark": "./cli.js"
+    "uimark": "cli.js"
   },
   "scripts": {
-    "start": "node cli.js serve"
+    "start": "node cli.js serve",
+    "setup": "node cli.js setup",
+    "portfolio:dev": "npm --prefix apps/portfolio run dev --",
+    "portfolio:build": "npm --prefix apps/portfolio run build",
+    "portfolio:picker": "node cli.js serve --app http://127.0.0.1:3000/portfolio --source examples/portfolio.html"
   },
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "framer-motion": "^15.0.1"
   }
 }
