@@ -1,52 +1,69 @@
-# Uimark
+# Air
 
-Uimark is a local CLI for capturing browser feedback as Markdown. It requires Node.js 22 or later and a modern browser.
+Air is a local CLI for annotating a running web app and sharing UI feedback with a coding agent. It requires Node.js 22 or newer. [View Air on npm](https://www.npmjs.com/package/@krishnachaudhary72/air-cli).
 
-## Connect a project
+## Install and connect
 
-From your app's directory, install Uimark as a development dependency and tell it where your app runs.
+From your app's directory, install Air as a development dependency:
 
 ```sh
-npm install --save-dev /path/to/uimark
-npx uimark init --app http://localhost:5173
+npm install -D @krishnachaudhary72/air-cli
+npx uimark setup --app http://localhost:5173
+npx uimark serve
 ```
 
-Add the script printed by `init` to your development HTML or app shell. At the default Uimark port it looks like this.
+Use the same hostname and port in setup and in your browser. Add the script printed by setup to your development app shell. With the default Air server port, the script is:
 
 ```html
 <script type="module" src="http://127.0.0.1:4310/connect.js"></script>
 ```
 
-Start your app as usual. From the same project directory, run `npx uimark serve` and open the app URL printed in the terminal. The script URL stays the same across restarts. Use the same app origin in `init` and in your browser, including the hostname and port. Keep the integration in development builds.
+Start your app and open its URL. Click the Air button in the corner or press **Ctrl/Command+Shift+F**, then click an element to add a note. The outline shows its dimensions. Expand the element name to inspect the selector and rendered HTML.
 
-Click **UIMARK** or press **Ctrl/Command+Shift+F**. Click an element or drag across text. A quoted selection stays highlighted while you write your note in browsers that support CSS Custom Highlights. Save the note to place a marker and see it in the terminal. The toolbar also controls markers and can pause the page's running animations and videos.
+The toolbar can pause motion, hide or show annotations, copy this page's notes, or delete them. Click a numbered marker to edit the note. Deleted notes can be restored with **Undo** for five seconds.
 
 ```sh
 npx uimark list
 npx uimark export > feedback.md
 ```
 
-Uimark reads `.uimark.config.json` and stores notes in `.uimark.json` in the directory where you run it. Use `--file path.json` to select another note store. To change the Uimark port, rerun `init` with `--port` and update the script URL in your app.
+Air saves its configuration to `.uimark.config.json` and notes to `.uimark.json` in the directory where you run the CLI. Use `--file path.json` to choose a different note store.
 
-## Playground and dashboard
+## Direct edits with DeepSeek
 
-Run `npm start` from the Uimark repo, or `npx uimark serve` from an installed project. Open the dashboard URL printed in the terminal to try the playground, see saved feedback, and copy it as Markdown.
+You can enter a DeepSeek key during setup or set `DEEPSEEK_API_KEY` in your shell or project `.env`. The setup wizard masks the key and saves it in your user configuration. Set `DEEPSEEK_MODEL` to override the default model.
 
-## Apply source changes with DeepSeek
-
-Set `DEEPSEEK_API_KEY` in your shell or project `.env`. Set `DEEPSEEK_MODEL` to override the existing default. To choose which source file DeepSeek edits, set it during setup or pass it to `serve`.
+Point Air at the source file it should edit:
 
 ```sh
-npx uimark init --app http://localhost:5173 --source src/App.tsx
+npx uimark setup --app http://localhost:5173 --source src/App.tsx
 npx uimark serve
 ```
 
-Annotate the app, then use **Generate changes** in the dashboard. This sends the relevant notes and selected source file to DeepSeek. Uimark writes the edit and saves a backup. Without `--source`, generation applies to the playground and saves its edited copy as `.uimark-demo.html` in the current project. Use `npx uimark brief` to generate an optional Markdown brief.
+In the picker, open **Settings** and turn on **Direct edits**. Clicking **Add & apply** sends the new note and target source file to DeepSeek, saves a backup, applies the edit, and reloads the page. With Direct edits off, notes stay available for copying or exporting. Use `npx uimark brief` for an optional DeepSeek-generated Markdown brief.
+
+## Run this repository locally
+
+```sh
+npm ci
+npm start
+```
+
+The CLI serves the bundled portfolio at `http://127.0.0.1:4310/` and the feedback dashboard at `http://127.0.0.1:4310/dashboard`. Edits to the bundled pages are saved as `.uimark-portfolio.html` or `.uimark-demo.html` in the working directory.
+
+To run the Next.js docs and editable Playground:
+
+```sh
+npm --prefix apps/portfolio ci
+npm run portfolio:dev
+```
+
+Open `http://127.0.0.1:3000/` for the docs and `http://127.0.0.1:3000/portfolio` for the Playground. Run `npm run portfolio:picker` in a second terminal to enable the picker. The Install page also offers a standalone CLI ZIP.
 
 ## Source layout
 
-- `cli.js` handles commands and options.
-- `src/project.js`, `src/server.js`, and `src/feedback.js` handle project setup, the local server, and note storage.
-- `src/browser/` contains the picker and dashboard scripts.
+- `cli.js` and `src/setup.js` contain the command line and setup wizard.
+- `src/server.js`, `src/feedback.js`, and `src/browser/` handle the local server, note storage, picker, and dashboard.
 - `src/deepseek.js` handles the optional DeepSeek integration.
-- `examples/demo.html` is the bundled playground.
+- `examples/` contains the dashboard template and the portfolio shared by the CLI and Next.js.
+- `apps/portfolio/` contains the Next.js docs and Playground.

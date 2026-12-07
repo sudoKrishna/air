@@ -7,3 +7,8 @@ node_modules/
 *.uimark-*.bak
 *.uimark-*.tmp
 .uimark-demo.html
+.uimark-portfolio.html
+
+.next/
+/feedback.md
+.uimark.config.json
