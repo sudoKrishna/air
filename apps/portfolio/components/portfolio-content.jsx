@@ -9,8 +9,10 @@ export default function PortfolioContent({ html }) {
     <>
       {parse(html)}
       <Script src="/portfolio-runtime.js" strategy="afterInteractive" />
-      {uimarkOrigin && (
+      {uimarkOrigin ? (
         <Script src={new URL('/connect.js', uimarkOrigin).href} type="module" strategy="afterInteractive" />
+      ) : (
+        <Script src="/playground-picker.js" data-uimark-demo="" strategy="afterInteractive" />
       )}
     </>
   )

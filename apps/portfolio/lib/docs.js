@@ -31,7 +31,7 @@ export const pages = {
       block('Standalone download', 'Extract the ZIP and run its cli.js with Node.js if you prefer a local copy without installing an npm dependency.', {
         link: ['Download air-cli.zip', '/download/air-cli.zip'],
       }),
-      block('Try the built-in portfolio', 'Open the Next.js portfolio to practice adding notes. In this repository, run the picker from its root in a second terminal alongside Next.js.', { code: 'node cli.js serve --app http://127.0.0.1:3000/portfolio --source examples/portfolio.html', link: ['Open the portfolio', '/portfolio'] }),
+      block('Try the built-in portfolio', 'Open the hosted Playground to add notes and copy them as Markdown. Notes stay in your browser tab. To connect the local CLI while developing this repository, run this command alongside Next.js.', { code: 'node cli.js serve --app http://127.0.0.1:3000/portfolio --source examples/portfolio.html', link: ['Open the portfolio', '/portfolio'] }),
     ],
   },
   features: {

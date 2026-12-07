@@ -34,6 +34,7 @@ export default function AirLanding({ page }) {
           ? <video aria-label="Air overview video" src={'/' + video} controls playsInline preload="metadata" />
           : <p>Overview video</p>}
       </div>
+      <p><a className="air-text-link" href="/portfolio">Try Air on the portfolio</a></p>
 
       <section id="how-it-works">
         <h2>How you use it</h2>

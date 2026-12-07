@@ -7,6 +7,43 @@
   const pageEndpoint = new URL(endpoint)
   pageEndpoint.searchParams.set('page', page)
   if (document.querySelector('[data-uimark-picker]')) return
+  const demo = document.currentScript.hasAttribute('data-uimark-demo')
+  const demoKey = 'air-playground-notes:' + page
+  let demoUndo
+
+  async function requestNotes(url, options = {}) {
+    if (!demo) return fetch(url, options)
+    const stored = JSON.parse(sessionStorage.getItem(demoKey) ?? '[]')
+    const method = options.method ?? 'GET'
+    if (method === 'GET') return Response.json({ notes: stored, canApply: false })
+    const noteAction = options.body && JSON.parse(options.body)
+    const removed = []
+    if (method === 'POST') {
+      stored.push(noteAction)
+    } else if (method === 'DELETE') {
+      removed.push(...stored.splice(0).map((record, index) => ({ record, index })))
+    } else if (noteAction.type === 'restore') {
+      if (!demoUndo || demoUndo.token !== noteAction.token || Date.now() > demoUndo.expires) {
+        return Response.json({ error: 'Undo expired.' }, { status: 409 })
+      }
+      for (const { record, index } of demoUndo.removed) stored.splice(index, 0, record)
+    } else {
+      const { index, selector, previous } = noteAction
+      const record = stored[index]
+      if (!record || record.selector !== selector || record.note !== previous) {
+        return Response.json({ error: 'This note changed. Open it again.', notes: stored }, { status: 409 })
+      }
+      if (noteAction.type === 'delete') removed.push({ record: stored.splice(index, 1)[0], index })
+      else stored[index] = { ...record, note: noteAction.note }
+    }
+    sessionStorage.setItem(demoKey, JSON.stringify(stored))
+    if (noteAction?.type === 'restore') demoUndo = undefined
+    if (!removed.length) return Response.json({ notes: stored })
+    const token = crypto.randomUUID()
+    demoUndo = { token, removed, expires: Date.now() + 7000 }
+    return Response.json({ notes: stored, undo: token, removed: removed.length })
+  }
+
   const host = document.createElement('div')
   host.setAttribute('data-uimark-picker', '')
   const shadow = host.attachShadow({ mode: 'open' })
@@ -375,7 +412,8 @@
     direct.disabled = !canApply || save.disabled
     direct.setAttribute('aria-checked', String(enabled))
     direct.textContent = enabled ? 'On' : 'Off'
-    settingDescription.textContent = !canApply ? 'Requires a DeepSeek key and an editable source.'
+    settingDescription.textContent = demo ? 'Playground notes stay in this tab. Use the local CLI for direct edits.'
+      : !canApply ? 'Requires a DeepSeek key and an editable source.'
       : enabled ? 'Pick an element and click Add & apply.' : 'Add saves notes for copying.'
     if (editIndex === undefined) save.textContent = enabled ? 'Add & apply' : 'Add'
   }
@@ -531,7 +569,7 @@
     positionMarkers()
   }
 
-  const initialNotes = fetch(pageEndpoint).then(async response => {
+  const initialNotes = requestNotes(pageEndpoint).then(async response => {
     if (!response.ok) throw new Error('Could not load saved notes')
     const data = await response.json()
     notes = data.notes
@@ -591,7 +629,7 @@
       await navigator.clipboard.writeText(['# UI feedback', ...sections].join('\n\n'))
       message('Notes copied')
     } catch {
-      message('Clipboard unavailable. Run npx uimark export.')
+      message(demo ? 'Clipboard unavailable.' : 'Clipboard unavailable. Run npx uimark export.')
     }
   })
 
@@ -600,7 +638,7 @@
     changing = true
     try {
       await initialNotes
-      const response = await fetch(pageEndpoint, action ? {
+      const response = await requestNotes(pageEndpoint, action ? {
         method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(action)
       } : { method })
       const result = await response.json()
@@ -802,7 +840,7 @@
     try {
       await initialNotes
       if (editIndex === undefined) {
-        const response = await fetch(endpoint, {
+        const response = await requestNotes(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...selected, note, direct: applyDirectly })
