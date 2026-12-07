@@ -89,10 +89,9 @@ body { margin: 0; }
 .air-docs-home .air-main { padding-top: 48px; }
 :is(.air-landing, .air-article) { max-width: 670px; color: #71717a; font-size: 14px; line-height: 1.6; }
 :is(.air-landing, .air-article) .air-intro { max-width: 65ch; margin: 0; color: inherit; font: inherit; }
-.air-overview-video { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9;
-  margin-top: 18px; overflow: hidden; background: #fafafa; border: 1px solid var(--air-line); border-radius: 8px; }
+.air-overview-video { margin-top: 18px; }
 .air-overview-video p { margin: 0; font-size: 12px; }
-.air-overview-video video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.air-overview-video video { display: block; width: 100%; height: auto; aspect-ratio: 1126 / 618; }
 :is(.air-landing, .air-article) h2 { display: flex; align-items: center; gap: 11px; margin: 0 0 13px; font-size: 15px; font-weight: 500; }
 :is(.air-landing, .air-article) h2::after { content: ""; flex: 1; height: 1px; background: var(--air-line); }
 :is(.air-landing, .air-article) section { margin-top: 36px; }
