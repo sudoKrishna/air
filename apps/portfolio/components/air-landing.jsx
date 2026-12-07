@@ -72,7 +72,7 @@ export default function AirLanding({ page }) {
 
       <section id="licensing">
         <h2>Licensing</h2>
-        <p>For questions about using or redistributing Air, contact the maintainer through the <a href="https://github.com/sudoKrishna/air">Air repository</a>.</p>
+        <p>Air is released under the <a href="https://opensource.org/license/mit">MIT License</a>. The license text is included with the npm package and the standalone download.</p>
       </section>
 
       <footer className="air-overview-credits">

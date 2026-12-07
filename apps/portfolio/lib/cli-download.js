@@ -10,6 +10,7 @@ export function createCliArchive() {
   const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'))
   const archive = {
     'air/cli.js': readFileSync(resolve(root, 'cli.js')),
+    'air/LICENSE': readFileSync(resolve(root, 'LICENSE')),
     'air/README.md': strToU8([
       '# Air CLI',
       'Requires Node.js 22 or newer. Run these commands from the project you want to annotate.',
@@ -35,7 +36,7 @@ export function createCliArchive() {
   }
   archive['air/package.json'] = strToU8(JSON.stringify({
     name: 'air-cli', version: manifest.version, private: true, type: 'module', engines: manifest.engines,
-    bin: manifest.bin
+    bin: manifest.bin, license: manifest.license
   }, null, 2))
   archive['air/vendor/framer-motion.js'] = readFileSync(resolve(motion, 'dist/dom-mini.js'))
   archive['air/vendor/framer-motion.LICENSE.md'] = readFileSync(resolve(motion, 'LICENSE.md'))

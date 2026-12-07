@@ -67,3 +67,7 @@ Open `http://127.0.0.1:3000/` for the docs and `http://127.0.0.1:3000/portfolio`
 - `src/deepseek.js` handles the optional DeepSeek integration.
 - `examples/` contains the dashboard template and the portfolio shared by the CLI and Next.js.
 - `apps/portfolio/` contains the Next.js docs and Playground.
+
+## License
+
+Air is released under the [MIT License](LICENSE).

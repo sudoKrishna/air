@@ -1,6 +1,6 @@
 {
   "name": "@krishnachaudhary72/air-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Capture browser feedback from your local development app",
   "files": [
@@ -26,5 +26,6 @@
   },
   "dependencies": {
     "framer-motion": "^15.0.1"
-  }
+  },
+  "license": "MIT"
 }
