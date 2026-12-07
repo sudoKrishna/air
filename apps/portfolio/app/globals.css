@@ -89,9 +89,14 @@ body { margin: 0; }
 .air-docs-home .air-main { padding-top: 48px; }
 :is(.air-landing, .air-article) { max-width: 670px; color: #71717a; font-size: 14px; line-height: 1.6; }
 :is(.air-landing, .air-article) .air-intro { max-width: 65ch; margin: 0; color: inherit; font: inherit; }
-.air-overview-video { margin-top: 18px; }
+.air-overview-video { position: relative; margin-top: 18px; }
 .air-overview-video p { margin: 0; font-size: 12px; }
-.air-overview-video video { display: block; width: 100%; height: auto; aspect-ratio: 1126 / 618; }
+.air-overview-video video { display: block; width: 100%; height: auto; aspect-ratio: 1126 / 618; border-radius: 16px; }
+.air-overview-video video:fullscreen { border-radius: 0; }
+.air-video-fullscreen { position: absolute; right: 12px; bottom: 12px; display: grid; place-items: center;
+  width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; color: white; background: rgb(0 0 0 / 68%); cursor: pointer; }
+.air-video-fullscreen:hover { background: rgb(0 0 0 / 88%); }
+.air-video-fullscreen:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 :is(.air-landing, .air-article) h2 { display: flex; align-items: center; gap: 11px; margin: 0 0 13px; font-size: 15px; font-weight: 500; }
 :is(.air-landing, .air-article) h2::after { content: ""; flex: 1; height: 1px; background: var(--air-line); }
 :is(.air-landing, .air-article) section { margin-top: 36px; }

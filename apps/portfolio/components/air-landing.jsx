@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import Script from 'next/script'
 import CopyCode from './copy-code'
+import OverviewVideo from './overview-video'
 import { npmInstall } from '../lib/docs'
 
 const video = 'air-overview.mp4'
@@ -31,7 +32,7 @@ export default function AirLanding({ page }) {
 
       <div className="air-overview-video">
         {hasVideo
-          ? <video aria-label="Air overview video" src={'/' + video} autoPlay muted loop playsInline controls />
+          ? <OverviewVideo src={'/' + video} />
           : <p>Overview video</p>}
       </div>
       <p><a className="air-text-link" href="/portfolio">Try Air on the portfolio</a></p>
