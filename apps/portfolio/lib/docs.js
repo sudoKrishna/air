@@ -22,7 +22,7 @@ export const pages = {
         code: npmInstall,
         link: ['View Air on npm', 'https://www.npmjs.com/package/@krishnachaudhary72/air-cli'],
       }),
-      block('Connect your project', 'Run setup with the same local URL you open in your browser. DeepSeek is optional.', {
+      block('Connect your project', 'Run setup with the same local URL you open in your browser. Model API keys are optional.', {
         code: 'npx uimark setup --app http://127.0.0.1:3000\nnpx uimark serve',
       }),
       block('Add the picker in development', 'Place the loader in your development app shell. Start your app, refresh, and look for the Air circle in the bottom-right corner.', {
@@ -40,7 +40,7 @@ export const pages = {
     sections: [
       block('Inspect and annotate', 'The selection outline resizes as you move between elements, with corner handles and a live width × height label. Click an element and add feedback.'),
       block('Edit saved notes', 'Click a numbered marker to reopen its note. The eye sweeps between annotated and clean views. Deletion offers a short Undo window.'),
-      block('Copy or apply', 'Copy notes to paste into a coding model. With a configured DeepSeek key and an editable source, turn on Direct edits to apply new notes from the editor.'),
+      block('Copy or apply', 'Copy notes to paste into a coding model. With a configured Grok, Claude, ChatGPT, or DeepSeek key and an editable source, turn on Direct edits to apply new notes from the editor.'),
     ],
   },
   output: {
@@ -68,20 +68,38 @@ export const pages = {
   },
   mcp: {
     title: 'MCP',
-    description: 'Bring Air’s feedback into an agent workspace.',
+    description: 'Bring Air’s feedback and model tools into Claude Desktop, Claude Code, Codex, and other MCP clients.',
     sections: [
-      block('Use a file handoff', 'Air currently ships a local CLI and a Markdown handoff. Export to a file inside your coding agent’s workspace and ask the agent to read it.', {
-        code: 'npx uimark export > feedback.md',
+      block('Start the stdio server', 'Air speaks MCP over stdio by default. Status messages go to stderr so stdout stays reserved for JSON-RPC.', {
+        code: 'npx uimark mcp --file .uimark.json',
       }),
-      block('Native MCP support', 'The CLI does not currently register an MCP server. The local JSON note format is available if you are building your own integration.', { link: ['Read the note schema', '/schema'] }),
+      block('Claude Desktop', 'Add Air to claude_desktop_config.json, then quit and reopen Claude Desktop. Pass API keys in env because desktop hosts often start with a reduced environment.', {
+        code: '{\n  "mcpServers": {\n    "air": {\n      "command": "npx",\n      "args": ["-y", "@krishnachaudhary72/air-cli", "mcp"],\n      "env": {\n        "XAI_API_KEY": "your-xai-key",\n        "ANTHROPIC_API_KEY": "your-anthropic-key",\n        "OPENAI_API_KEY": "your-openai-key",\n        "DEEPSEEK_API_KEY": "your-deepseek-key"\n      }\n    }\n  }\n}',
+      }),
+      block('Claude Code', 'Register the stdio server from the project directory, or commit the same entry to .mcp.json.', {
+        code: 'claude mcp add --transport stdio air -- npx -y @krishnachaudhary72/air-cli mcp',
+      }),
+      block('OpenAI Codex CLI', 'Add the stdio server with the Codex CLI, or write the matching table in ~/.codex/config.toml.', {
+        code: 'codex mcp add air -- npx -y @krishnachaudhary72/air-cli mcp',
+      }),
+      block('Streamable HTTP', 'Start the HTTP transport when a client prefers a URL instead of a child process.', {
+        code: 'npx uimark mcp --http --port 4311\n# endpoint: http://127.0.0.1:4311/mcp',
+      }),
+      block('Tools and resources', 'The server can list providers, read and export notes, add a note, chat with Grok, Claude, ChatGPT, or DeepSeek, generate a brief, and apply edits. Notes, the annotation schema, and provider status are also available as resources.', { link: ['Read the note schema', '/schema'] }),
     ],
   },
   api: {
     title: 'Local API',
-    description: 'Connect the Air picker to a local development server.',
+    description: 'Call Air’s picker routes and model providers from the local CLI server.',
     sections: [
       block('Picker loader', 'The development loader is served by the CLI. Air checks the request origin against the local app URL configured during setup.', {
         code: 'GET http://127.0.0.1:4310/connect.js',
+      }),
+      block('Model providers', 'While uimark serve is running, list configured Grok, Claude, ChatGPT, and DeepSeek providers on the loopback API.', {
+        code: 'GET http://127.0.0.1:4310/api/providers',
+      }),
+      block('Chat and briefs', 'POST a provider and prompt to chat, or generate a brief from the saved notes. Missing keys return an error that names the environment variable to set.', {
+        code: 'POST http://127.0.0.1:4310/api/chat\n{ "provider": "grok", "prompt": "Summarize the saved notes" }\n\nPOST http://127.0.0.1:4310/api/brief\n{ "provider": "claude" }',
       }),
       block('Notes and source changes', 'The picker uses session-scoped local routes to save and edit notes. The stable handoff for scripts is the CLI export or the JSON note store.', { link: ['See the note format', '/schema'] }),
     ],
@@ -105,6 +123,7 @@ export const pages = {
       }),
       block('Docs and standalone download', 'Added the Air documentation, moved the Next.js portfolio to its own route, and made the CLI available as a ZIP.'),
       block('Direct edits and undo', 'Added optional DeepSeek changes, editable saved markers, and Undo for deleted notes.'),
+      block('Model APIs and MCP', 'Added Grok, Claude, and ChatGPT providers, a loopback model API, and an MCP server for Claude Desktop, Claude Code, and Codex.'),
       block('Picker and terminal setup', 'Added keyboard-driven setup and a browser picker with dimensions and annotation visibility controls.'),
     ],
   },
@@ -119,7 +138,7 @@ export const pages = {
     title: 'FAQ',
     description: 'Answers to common questions about the picker, CLI, and Direct edits.',
     sections: [
-      block('Do I need a DeepSeek key?', 'A key is optional. You can save, copy, and export notes for another model. Direct edits require a key and an editable source.'),
+      block('Do I need a model API key?', 'A key is optional. You can save, copy, and export notes for another model. Direct edits require a Grok, Claude, ChatGPT, or DeepSeek key and an editable source.'),
       block('Why can’t I see Air?', 'Make sure the CLI is running and the app uses the configured local URL. For the built-in Next.js portfolio, follow the picker command on the Install page and open /portfolio.'),
       block('Where are notes stored?', 'By default, notes are saved in .uimark.json in the directory where you run the CLI. Pass --file to use another path.'),
       block('Can I undo a deletion?', 'Yes. The picker shows an Undo action for five seconds after you delete notes.'),

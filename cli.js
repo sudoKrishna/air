@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { loadEnvFile } from 'node:process'
 import { parseArgs } from 'node:util'
-import { generateBrief } from './src/deepseek.js'
 import { load, quote } from './src/feedback.js'
 import { appUrl, init, readConfig } from './src/project.js'
+import { chat, generateBrief, listProviders, resolveProviderId } from './src/providers.js'
 import { serve } from './src/server.js'
 import { loadSetupKey, setup } from './src/setup.js'
 
@@ -14,7 +14,11 @@ const usage = `uimark — browser feedback for coding agents
   uimark serve [--app http://localhost:5173] [--port 4310] [--file .uimark.json] [--source path]
   uimark list [--file .uimark.json]
   uimark export [--file .uimark.json]
-  uimark brief [--file .uimark.json]
+  uimark brief [--file .uimark.json] [--provider grok|claude|chatgpt|deepseek]
+  uimark chat [--provider grok|claude|chatgpt|deepseek] <prompt>
+  uimark providers
+  uimark mcp [--file .uimark.json] [--source path]
+  uimark mcp --http [--port 4311] [--file .uimark.json] [--source path]
 
 Run setup for optional DeepSeek configuration, or serve to open the bundled portfolio.
 Click UIMARK, then click an element to leave feedback.
@@ -22,13 +26,18 @@ Click UIMARK, then click an element to leave feedback.
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { help: { type: 'boolean', short: 'h' }, port: { type: 'string' }, file: { type: 'string' }, source: { type: 'string' }, app: { type: 'string' } }
+    options: {
+      help: { type: 'boolean', short: 'h' }, port: { type: 'string' }, file: { type: 'string' },
+      source: { type: 'string' }, app: { type: 'string' }, provider: { type: 'string' },
+      http: { type: 'boolean' }
+    }
   })
-  const [requestedCommand] = positionals
+  const [requestedCommand, ...rest] = positionals
   const command = requestedCommand === 'install' ? 'setup' : requestedCommand
   if (values.help || !command) return console.log(usage)
-  if (positionals.length !== 1) throw new Error('Expected one command')
+  if (command !== 'chat' && positionals.length !== 1) throw new Error('Expected one command')
   const file = values.file ?? '.uimark.json'
+  const provider = values.provider ? resolveProviderId(values.provider) : undefined
   try {
     loadEnvFile()
   } catch (error) {
@@ -46,10 +55,30 @@ async function main() {
     const connected = app ? appUrl(app) : undefined
     return serve({ file, port, source, app: connected })
   }
+  if (command === 'providers') {
+    for (const item of listProviders()) {
+      console.log(item.id + '  ' + (item.configured ? 'ready' : 'missing ' + item.keyNames.join('/')) + '  ' + item.model)
+    }
+    return
+  }
+  if (command === 'chat') {
+    const prompt = rest.join(' ').trim()
+    if (!prompt) throw new Error('Pass a prompt after uimark chat')
+    const result = await chat({ provider, prompt })
+    console.log(result.text.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, ''))
+    return
+  }
+  if (command === 'mcp') {
+    const config = readConfig()
+    const source = values.source ?? config.source
+    const port = Number(values.port ?? 4311)
+    const { startMcp } = await import('./src/mcp.js')
+    return startMcp({ file, source, http: Boolean(values.http), port })
+  }
   if (!['list', 'export', 'brief'].includes(command)) throw new Error('Unknown command: ' + quote(command))
   const notes = load(file)
   if (command === 'brief') {
-    console.log((await generateBrief(notes)).replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, ''))
+    console.log((await generateBrief(notes, provider)).replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g, ''))
     return
   }
   if (command === 'list') {
