@@ -281,11 +281,11 @@
           <strong id="direct-label">Direct edits</strong>
           <span class="settings-help">
             <button id="settings-help" type="button" aria-label="About direct edits" aria-describedby="settings-tip">?</button>
-            <span id="settings-tip" role="tooltip">On sends each new note to DeepSeek when you click Add. Off saves notes for copying.</span>
+            <span id="settings-tip" role="tooltip">On sends each new note to the configured model when you click Add. Off saves notes for copying.</span>
           </span>
           <button id="direct" type="button" role="switch" aria-labelledby="direct-label" aria-describedby="setting-description" aria-checked="false" disabled>Off</button>
         </div>
-        <p id="setting-description">Checking DeepSeek availability…</p>
+        <p id="setting-description">Checking model availability…</p>
       </section>
     </aside>
     <form aria-labelledby="editor-heading" hidden>
@@ -413,7 +413,7 @@
     direct.setAttribute('aria-checked', String(enabled))
     direct.textContent = enabled ? 'On' : 'Off'
     settingDescription.textContent = demo ? 'Playground notes stay in this tab. Use the local CLI for direct edits.'
-      : !canApply ? 'Requires a DeepSeek key and an editable source.'
+      : !canApply ? 'Requires a Grok, Claude, ChatGPT, or DeepSeek key and an editable source.'
       : enabled ? 'Pick an element and click Add & apply.' : 'Add saves notes for copying.'
     if (editIndex === undefined) save.textContent = enabled ? 'Add & apply' : 'Add'
   }
@@ -855,7 +855,7 @@
       close(true)
       if (applyDirectly) {
         if (!draft) return message('Note saved. Direct edits are unavailable.', 'status')
-        message('Applying note with DeepSeek…', 'status')
+        message('Applying note with the configured model…', 'status')
         try {
           const url = new URL(applyEndpoint)
           url.searchParams.set('draft', draft)

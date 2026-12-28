@@ -17,6 +17,10 @@
   "scripts": {
     "start": "node cli.js serve",
     "setup": "node cli.js setup",
+    "mcp": "node cli.js mcp",
+    "test": "node --test test/*.test.js",
+    "lint": "node --check cli.js && node --check src/api.js && node --check src/apply.js && node --check src/deepseek.js && node --check src/feedback.js && node --check src/http.js && node --check src/mcp.js && node --check src/project.js && node --check src/providers.js && node --check src/server.js && node --check src/setup.js && node --check src/browser/dashboard.js && node --check src/browser/picker.js",
+    "typecheck": "node --check cli.js && node --check src/providers.js && node --check src/mcp.js && node --check src/api.js",
     "portfolio:dev": "npm --prefix apps/portfolio run dev --",
     "portfolio:build": "npm --prefix apps/portfolio run build",
     "portfolio:picker": "node cli.js serve --app http://127.0.0.1:3000/portfolio --source examples/portfolio.html"
@@ -25,7 +29,10 @@
     "node": ">=22"
   },
   "dependencies": {
-    "framer-motion": "^15.0.1"
+    "@modelcontextprotocol/node": "^2.1.3",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "framer-motion": "^15.0.1",
+    "zod": "^4.2.0"
   },
   "license": "MIT"
 }

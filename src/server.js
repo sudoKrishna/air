@@ -3,9 +3,10 @@ import { existsSync, readFileSync, writeFileSync, renameSync, realpathSync, stat
 import { createServer } from 'node:http'
 import { resolve, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { deepseekConfigured, generateEdits } from './deepseek.js'
+import { handleApi } from './api.js'
 import { append, changePage, load, quote, valid } from './feedback.js'
 import { appUrl, pickerTag } from './project.js'
+import { generateEdits, modelConfigured } from './providers.js'
 
 const picker = () => readFileSync(new URL('./browser/picker.js', import.meta.url), 'utf8')
 const demoFile = fileURLToPath(new URL('../examples/demo.html', import.meta.url))
@@ -62,6 +63,9 @@ export function serve({ file, port, source, app }) {
       const motion = new URL('../examples/portfolio-motion.js', import.meta.url)
       return send(200, 'text/javascript; charset=utf-8', readFileSync(motion))
     }
+    if (req.url === '/api/providers' || req.url?.startsWith('/api/')) {
+      return handleApi(req, res, { file })
+    }
     if (req.method === 'GET' && req.url === '/connect.js' && app) {
       if (req.headers.origin !== app.origin) return send(403, 'text/plain', 'Use the configured local app origin')
       res.setHeader('Access-Control-Allow-Origin', app.origin)
@@ -91,7 +95,7 @@ export function serve({ file, port, source, app }) {
     if (req.method === 'GET' && req.url === workspacePath) {
       try {
         const notes = load(file)
-        return json(200, { notes, applicableCount: notes.filter(applicable).length, deepseek: deepseekConfigured(), target, app: app?.href })
+        return json(200, { notes, applicableCount: notes.filter(applicable).length, deepseek: modelConfigured(), model: modelConfigured(), target, app: app?.href })
       } catch {
         return json(500, { error: 'Could not read saved annotations.' })
       }
@@ -120,7 +124,7 @@ export function serve({ file, port, source, app }) {
       }
       if (req.method === 'OPTIONS') return send(204, 'text/plain', '')
       if (req.method !== 'POST') return send(405, 'text/plain', 'Use POST')
-      if (!deepseekConfigured()) return json(400, { error: 'DeepSeek is not configured.' })
+      if (!modelConfigured()) return json(400, { error: 'No model API key is configured.' })
       if (applying) return json(409, { error: 'An edit is already running.' })
       const isPortfolio = portfolioPages.includes(page)
       const editTarget = isPortfolio ? portfolioPath : target
@@ -206,7 +210,7 @@ export function serve({ file, port, source, app }) {
       try {
         return req.method === 'GET'
           ? json(200, { notes: load(file).filter(record => record.page === page),
-              canApply: canApplyPage(page) && deepseekConfigured() })
+              canApply: canApplyPage(page) && modelConfigured() })
           : changeNotes({ type: 'clear' })
       } catch {
         return json(500, { error: 'Could not update saved notes.' })
@@ -240,7 +244,7 @@ export function serve({ file, port, source, app }) {
       if (!input || !valid(input)) return send(400, 'text/plain', 'Invalid feedback')
       const { record, count } = append(file, input)
       console.log('  +' + count + ' ' + quote(record.selector) + '  ' + quote(record.note))
-      if (input.direct === true && deepseekConfigured() && canApplyPage(record.page)) {
+      if (input.direct === true && modelConfigured() && canApplyPage(record.page)) {
         const draft = randomBytes(18).toString('hex')
         pendingEdits.set(draft, record)
         setTimeout(() => pendingEdits.delete(draft), 60000).unref()

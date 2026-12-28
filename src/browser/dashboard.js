@@ -39,7 +39,7 @@
       notesStatus.hidden = notes.length > 0
       list.hidden = !notes.length
       count.textContent = String(notes.length)
-      generate.title = !deepseek ? 'Set DEEPSEEK_API_KEY and restart Uimark.' :
+      generate.title = !deepseek ? 'Set XAI_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY, or DEEPSEEK_API_KEY and restart Uimark.' :
         !applicableCount ? 'Add feedback on the page you want to edit.' : ''
       const next = JSON.stringify(notes)
       if (next === snapshot) return
